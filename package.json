@@ -9,7 +9,7 @@
     "prettier:fix": "prettier --write ."
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "prettier": "3.10.2",
     "vitest": "5.1.2",
     "vitest-mock-extended": "6.0.1"
