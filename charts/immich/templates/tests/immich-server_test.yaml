@@ -123,6 +123,8 @@ tests:
   - it: mounts configured PVC volumes
     set:
       server:
+        cache:
+          enabled: false
         pvcVolumes:
           - name: uploads
             path: /usr/src/app/upload
@@ -153,3 +155,56 @@ tests:
           content:
             name: EXTRA
             value: foo
+
+  - it: mounts an emptyDir cache by default
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: cache
+            mountPath: /cache
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: cache
+            emptyDir:
+              sizeLimit: 10Gi
+
+  - it: uses memory medium for cache when useMemory is set
+    set:
+      server:
+        cache:
+          useMemory: true
+    asserts:
+      - equal:
+          path: spec.template.spec.volumes[0].emptyDir.medium
+          value: Memory
+
+  - it: renders no cache volume when cache is disabled
+    set:
+      server:
+        cache:
+          enabled: false
+    asserts:
+      - notExists:
+          path: spec.template.spec.volumes
+      - notExists:
+          path: spec.template.spec.containers[0].volumeMounts
+
+  - it: renders cache together with pvcVolumes
+    set:
+      server:
+        pvcVolumes:
+          - name: library
+            path: /usr/src/app/upload
+            size: 1Gi
+    asserts:
+      - equal:
+          path: spec.template.spec.volumes[0].name
+          value: cache
+      - equal:
+          path: spec.template.spec.volumes[1].persistentVolumeClaim.claimName
+          value: RELEASE-NAME-immich-server-pvc-library
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts[1].mountPath
+          value: /usr/src/app/upload

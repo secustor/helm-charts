@@ -120,9 +120,13 @@ spec:
               path: /api/server/ping
           resources:
             {{- toYaml .Values.server.resources | nindent 12 }}
-          {{- if or .Values.server.volumeMounts .Values.server.pvcVolumes }}
+          {{- if or .Values.server.cache.enabled .Values.server.volumeMounts .Values.server.pvcVolumes }}
           volumeMounts:
-            {{ range $i, $v := .Values.server.pvcVolumes }}
+            {{- if .Values.server.cache.enabled }}
+            - name: cache
+              mountPath: /cache
+            {{- end }}
+            {{- range $i, $v := .Values.server.pvcVolumes }}
             {{- $nm := include "immich-server.pvcSuffix" (dict "index" $i "name" $v.name) }}
             - name: immich-server-pvc-{{ $nm }}
               mountPath: {{ $v.path }}
@@ -131,9 +135,17 @@ spec:
             {{- toYaml . | nindent 12 }}
             {{- end }}
           {{- end }}
-      {{- if or .Values.server.volumes .Values.server.pvcVolumes }}
+      {{- if or .Values.server.cache.enabled .Values.server.volumes .Values.server.pvcVolumes }}
       volumes:
-        {{ range $i, $v := .Values.server.pvcVolumes }}
+        {{- if .Values.server.cache.enabled }}
+        - name: cache
+          emptyDir:
+            {{- if .Values.server.cache.useMemory }}
+            medium: Memory
+            {{- end }}
+            sizeLimit: {{ .Values.server.cache.sizeLimit }}
+        {{- end }}
+        {{- range $i, $v := .Values.server.pvcVolumes }}
         {{- $nm := include "immich-server.pvcSuffix" (dict "index" $i "name" $v.name) }}
         - name: immich-server-pvc-{{ $nm }}
           persistentVolumeClaim:
