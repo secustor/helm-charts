@@ -11,7 +11,7 @@ common:
     # pgvector is the default as CloudNativePG supports it out of the box
     # Set to an empty string to unset the DB_VECTOR_EXTENSION environment variable;
     # this is required to use VectorChord as the vector extension: https://immich.app/docs/administration/postgres-standalone/#migrating-from-pgvector
-    vectorExtension: pgvector # , pgvecto.rs or ""
+    vectorExtension: pgvector # pgvector, vectorchord or "" (unset: Immich auto-detects, preferring VectorChord)
   postgres:
     host: immich-db
     existingSecret:
@@ -33,6 +33,14 @@ common:
       password: ""
 
 server:
+  # Mounts an emptyDir at /cache, which Immich recommends since v4 for ephemeral, re-downloadable data (e.g. reverse geocoding).
+  # To persist it, set enabled to false and mount a PVC at /cache via server.pvcVolumes.
+  cache:
+    enabled: true
+    # If enabled the cache will be stored in memory, rather than local disk. This will increase performance but will require more memory.
+    useMemory: false
+    sizeLimit: 10Gi
+
   # https://github.com/immich-app/immich/blob/main/docs/docs/features/monitoring.md
   metrics:
     enabled: false
