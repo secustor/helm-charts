@@ -4,6 +4,26 @@ entries:
   - annotations:
       artifacthub.io/category: storage
     apiVersion: v2
+    appVersion: v4.0.0
+    created: "2026-12-19T10:37:30.3395547Z"
+    description: A Immich Helm chart targeted at advanced users
+    digest: 2de4fbda72487f61e2f0f167ae42ef74b3431487ee3b4fd88fdd1f0bcb209c43
+    home: https://immich.app/
+    icon: https://raw.githubusercontent.com/immich-app/immich/main/design/immich-logo.svg
+    maintainers:
+    - email: sebastian@poxhofer.at
+      name: secustor
+    name: immich
+    sources:
+    - https://github.com/secustor/helm-charts/tree/main/charts/immich
+    - https://github.com/immich-app/immich
+    type: application
+    urls:
+    - https://github.com/secustor/helm-charts/releases/download/immich-3.0.0/immich-3.0.0.tgz
+    version: 3.0.0
+  - annotations:
+      artifacthub.io/category: storage
+    apiVersion: v2
     appVersion: v3.4.3
     created: "2026-12-17T09:41:58.048155373Z"
     description: A Immich Helm chart targeted at advanced users
@@ -1741,4 +1761,4 @@ entries:
     urls:
     - https://github.com/secustor/helm-charts/releases/download/immich-0.2.0/immich-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-17T09:41:58.048329504Z"
+generated: "2026-12-19T10:37:30.339824997Z"
