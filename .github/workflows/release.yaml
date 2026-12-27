@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+
+# Serialize runs, so a later index never gets deployed before an earlier one
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
 
 env:
   # renovate: datasource=node-version depName=node
@@ -14,7 +20,7 @@ permissions: {}
 jobs:
   release:
     permissions:
-      contents: write # to push chart release and create a release (helm/chart-releaser-action)
+      contents: write # to create a release (helm/chart-releaser-action)
       packages: write # needed for ghcr access
 
     runs-on: ubuntu-26.04
@@ -23,11 +29,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-
-      - name: Configure Git
-        run: |
-          git config user.name "$GITHUB_ACTOR"
-          git config user.email "$GITHUB_ACTOR@users.noreply.github.com"
 
       - name: Set up Helm
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
@@ -41,6 +42,8 @@ jobs:
           charts_dir: charts
           config: cr.yaml
           skip_existing: true
+          # the index is built from the releases and deployed to GitHub Pages below
+          skip_upload: true
         env:
           CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
 
@@ -60,3 +63,27 @@ jobs:
 
       - name: Push charts to GHCR
         run: "node --experimental-strip-types scripts/push-charts.ts ${{ steps.releaser.outputs.changed_charts }}"
+
+      - name: Build GitHub Pages site
+        run: scripts/build-pages.sh _site
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy-pages:
+    needs: release
+    permissions:
+      pages: write # to deploy to GitHub Pages
+      id-token: write # to verify the deployment originates from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
